@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Askıda Kitap — Bordo & Gri Tasarım</title>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --burgundy: #7a1c24;
+      --burgundy-dark: #561117;
+      --burgundy-soft: #f7ecee;
+      --burgundy-border: #e3c4c8;
+
+      --gray-bg: #f4f5f7;
+      --gray-surface: #ffffff;
+      --gray-muted: #eceef2;
+      --gray-border: #d8dde3;
+      --gray-text-muted: #52606d;
+      --gray-text-dark: #1f2933;
+      --charcoal: #2b303a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--gray-bg);
+      color: var(--gray-text-dark);
+      line-height: 1.45;
+    }
+
+    .top-banner {
+      background-color: var(--charcoal);
+      color: #ffffff;
+      text-align: center;
+      font-size: 12.5px;
+      padding: 8px 14px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--burgundy);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gray-text-dark);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--burgundy);
+      text-transform: uppercase;
+    }
+
+    .add-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 11px;
+      background-color: var(--burgundy);
+      color: #ffffff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background-color: var(--burgundy-dark);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-border);
+      background-color: var(--gray-surface);
+      font-size: 14px;
+      color: var(--gray-text-dark);
+      margin-bottom: 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--burgundy-dark) 0%, var(--burgundy) 55%, var(--charcoal) 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .hero-card p {
+      font-size: 13.5px;
+      color: #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .hero-badges span {
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .status-bar {
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      color: var(--gray-text-muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--gray-border);
+      background-color: var(--gray-muted);
+      color: var(--gray-text-muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background-color: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #ffffff;
+    }
+
+    .book-card {
+      background-color: var(--gray-surface);
+      border: 1px solid var(--gray-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .course-tag {
+      background-color: var(--burgundy-soft);
+      color: var(--burgundy);
+      border: 1px solid var(--burgundy-border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .status-tag {
+      background-color: var(--gray-muted);
+      color: var(--gray-text-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .book-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .book-author {
+      font-size: 13px;
+      color: var(--gray-text-muted);
+      margin-bottom: 12px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--gray-text-muted);
+      border-top: 1px solid var(--gray-muted);
+      padding-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .request-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--burgundy);
+      background-color: var(--burgundy-soft);
+      color: var(--burgundy);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .request-btn:hover {
+      background-color: var(--burgundy);
+      color: #ffffff;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(31, 41, 51, 0.55);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--gray-surface);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--gray-border);
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--gray-text-dark);
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gray-text-muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      font-size: 13.5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      background-color: var(--gray-muted);
+      color: var(--gray-text-dark);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--burgundy);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gray-text-muted);
+      font-size: 12px;
+      padding: 20px 12px 32px;
+      border-top: 1px solid var(--gray-border);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    Sadece <strong>.edu.tr</strong> uzantılı üniversite e-postasıyla kampüs içi teslimat desteği!
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">K</div>
+        <div>
+          <div class="brand-title">Askıda Kitap</div>
+          <div class="brand-sub">Kampüs Dayanışması</div>
+        </div>
+      </div>
+      <button class="add-btn" onclick="openAddBookModal()" title="Kitap Ekle">+</button>
+    </header>
+
+    <input id="searchInput" class="search-box" type="text" placeholder="Ders adı veya kodu ile ara..." />
+
+    <section class="hero-card">
+      <div class="hero-pill">Öğrenci Dayanışması</div>
+      <h1>Kullanmadığın Kitabı Paylaş, İhtiyacın Olana Kolayca Ulaş</h1>
+      <p>Üst sınıflardan kalan ders kitapları raflarda tozlanmasın. Ücretsiz paylaş, kampüs içinde buluşup elden teslim et!</p>
+      <div class="hero-badges">
+        <span>%100 Ücretsiz</span>
+        <span>Kampüs İçi Buluşma</span>
+        <span>Onaylı Öğrenci Ağları</span>
+      </div>
+    </section>
+
+    <div id="statusMessage" class="status-bar">Kitaplar yükleniyor...</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-filter="ALL">Tüm Dersler</button>
+      <button class="tab-btn" data-filter="YBS">YBS Dersleri</button>
+      <button class="tab-btn" data-filter="IIBF">İİBF Genel</button>
+    </div>
+
+    <main id="booksContainer"></main>
+
+    <footer>
+      <strong>Askıda Kitap Platformu</strong><br />
+      Gönüllülük Çalışmaları Dersi Kapsamında Geliştirilmiştir.
+    </footer>
+  </div>
+
+  <!-- Kitap Talep Modalı -->
+  <div class="modal-backdrop" id="requestModal">
+    <div class="modal">
+      <h2>Kitap Talebi Oluştur</h2>
+      <p id="selectedBookInfo" style="font-size:13px; color:var(--burgundy); font-weight:600; margin-bottom:6px;"></p>
+      <label>Üniversite E-postanız (.edu.tr) *</label>
+      <input id="reqEmail" type="email" placeholder="ad.soyad@ogrenci.universite.edu.tr" />
+      <label>İlan Sahibine Notunuz *</label>
+      <textarea id="reqNote" rows="3" placeholder="Kitaba talibim, kampüs içinde teslim alabilirim..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('requestModal')">Kapat</button>
+        <button class="btn-submit" onclick="submitRequest()">Talebi Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yeni Kitap Ekleme Modalı -->
+  <div class="modal-backdrop" id="addBookModal">
+    <div class="modal">
+      <h2>Askıya Kitap Bırak</h2>
+      <label>Üniversite E-postanız (.edu.tr) *</label>
+      <input id="ownerEmail" type="email" placeholder="ad.soyad@ogrenci.universite.edu.tr" />
+      <label>Kitap Adı *</label>
+      <input id="newTitle" type="text" placeholder="Örn: Yönetim Bilişim Sistemleri" />
+      <label>Ders Kodu *</label>
+      <input id="newCourseCode" type="text" placeholder="Örn: YBS101" />
+      <label>Kitap Durumu *</label>
+      <input id="newCondition" type="text" placeholder="Örn: Yeni Gibi" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('addBookModal')">Kapat</button>
+        <button class="btn-submit" onclick="addBookToSupabase()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://cfjkfqansbborahtqniz.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_WUIgRBj_xT6HqJcizydI-w_zMAhL4tk';
+    const { createClient } = supabase;
+    const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allBooks = [];
+    let activeFilter = 'ALL';
+    let selectedBook = null;
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openRequestModal(bookId, bookTitle, courseCode) {
+      selectedBook = { book_id: bookId, book_title: bookTitle, course_code: courseCode };
+      document.getElementById('selectedBookInfo').innerText = `Seçilen Kitap : ${bookTitle} (${courseCode || '-'})`;
+      document.getElementById('requestModal').classList.add('open');
+    }
+
+    function openAddBookModal() {
+      document.getElementById('addBookModal').classList.add('open');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function isEduEmail(email) {
+      return /^[^@\s]+@([a-z0-9-]+\.)+edu\.tr$/.test(email);
+    }
+
+    async function submitRequest() {
+      const email = document.getElementById('reqEmail').value.trim().toLowerCase();
+      const note = document.getElementById('reqNote').value.trim();
+      if (!email || !note) {
+        alert('Lütfen e-posta ve not alanlarını doldurun.');
+        return;
+      }
+      if (!isEduEmail(email)) {
+        alert('Lütfen .edu.tr ile biten üniversite e-postanızı girin.');
+        return;
+      }
+
+      const { error } = await _supabase
+        .from('requests')
+        .insert([{ ...selectedBook, requester_email: email, note: note }]);
+
+      if (error) {
+        alert('Talep kaydedilirken hata oluştu: ' + error.message);
+        return;
+      }
+
+      alert('Talebiniz kaydedildi.');
+      document.getElementById('reqEmail').value = '';
+      document.getElementById('reqNote').value = '';
+      closeModal('requestModal');
+    }
+
+    async function addBookToSupabase() {
+      const title = document.getElementById('newTitle').value.trim();
+      const courseCode = document.getElementById('newCourseCode').value.trim().toUpperCase();
+      const condition = document.getElementById('newCondition').value.trim();
+
+      const ownerEmail = document.getElementById('ownerEmail').value.trim().toLowerCase();
+
+      if (!isEduEmail(ownerEmail)) {
+        alert('Lütfen .edu.tr ile biten üniversite e-postanızı girin.');
+        return;
+      }
+
+      if (!title || !courseCode || !condition) {
+        alert('Lütfen kitap adı, ders kodu ve durum alanlarını doldurun.');
+        return;
+      }
+
+      const { error } = await _supabase
+        .from('books')
+        .insert([{ title: title, course_code: courseCode, condition: condition, owner_email: ownerEmail }]);
+
+      if (error) {
+        alert('Kitap eklenirken hata oluştu: ' + error.message);
+        return;
+      }
+
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newCourseCode').value = '';
+      document.getElementById('newCondition').value = '';
+      closeModal('addBookModal');
+      await fetchBooks();
+    }
+
+    function renderBooks() {
+      const container = document.getElementById('booksContainer');
+      const query = document.getElementById('searchInput').value.trim().toLocaleLowerCase('tr');
+
+      const filtered = allBooks.filter((book) => {
+        const title = (book.title || '').toLocaleLowerCase('tr');
+        const code = (book.course_code || '').toLocaleLowerCase('tr');
+        const condition = (book.condition || '').toLocaleLowerCase('tr');
+
+        const matchesSearch =
+          !query || title.includes(query) || code.includes(query) || condition.includes(query);
+
+        let matchesTab = true;
+        if (activeFilter === 'YBS') {
+          matchesTab = code.includes('ybs');
+        } else if (activeFilter === 'IIBF') {
+          matchesTab = !code.includes('ybs');
+        }
+
+        return matchesSearch && matchesTab;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <article class="book-card">
+            <div class="book-title">Gösterilecek kitap bulunamadı</div>
+            <div class="book-author">Veritabanında kayıt yok veya filtre/arama kriterine uyan kitap bulunmuyor.</div>
+          </article>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((book) => {
+          const safeTitle = escapeHtml(book.title || 'İsimsiz Kitap');
+          const safeCode = escapeHtml(book.course_code || 'GENEL');
+          const safeCondition = escapeHtml(book.condition || 'Belirtilmemiş');
+
+          return `
+            <article class="book-card">
+              <div class="card-top">
+                <span class="course-tag">${safeCode}</span>
+                <span class="status-tag">${safeCondition}</span>
+              </div>
+              <div class="book-title">${safeTitle}</div>
+              <div class="book-author">Askıdaki Ders Kitabı</div>
+              <div class="card-meta">
+                <span>Kampüs İçi Teslim</span>
+                <span>Ücretsiz</span>
+              </div>
+              <button class="request-btn" data-id="${escapeHtml(book.id)}" data-title="${safeTitle}" data-code="${safeCode}">
+                Kitabı Talep Et →
+              </button>
+            </article>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.request-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openRequestModal(btn.dataset.id, btn.dataset.title, btn.dataset.code);
+        });
+      });
+    }
+
+    async function fetchBooks() {
+      const statusEl = document.getElementById('statusMessage');
+      const { data, error } = await _supabase
+        .from('books')
+        .select('id, title, course_code, condition');
+
+      if (error) {
+        statusEl.innerText = 'Bağlantı Hatası: ' + error.message;
+        statusEl.style.color = '#991b1b';
+        return;
+      }
+
+      allBooks = data || [];
+      statusEl.innerText = 'Bağlantı Başarılı • Toplam ' + allBooks.length + ' kitap listeleniyor';
+      statusEl.style.color = '#166534';
+      renderBooks();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('searchInput').addEventListener('input', renderBooks);
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          renderBooks();
+        });
+      });
+
+      fetchBooks();
+    });
+  </script>
+</body>
+</html>
